@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KS NEXUS · Panel</title>
+<style>
+:root{
+  --bg:#0b0d12; --bg2:#11141a; --panel:rgba(17,20,26,.85);
+  --border:rgba(0,255,136,.22); --accent:#00ff88; --accent2:#00e5ff;
+  --danger:#ff4466; --warn:#ffb800; --text:#c8d0dd; --muted:#6b7280;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:radial-gradient(circle at top left,#0f1419 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;
+  font-size:13px;line-height:1.45;
+  min-height:100vh;
+  padding:12px;
+  -webkit-font-smoothing:antialiased;
+}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px 14px;margin-bottom:12px;
+  background:var(--panel);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  border-radius:14px;
+}
+.brand{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+.dot.off{background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.brand h1{font-size:13px;letter-spacing:2px;color:var(--accent);font-weight:700}
+.actions{display:flex;gap:6px}
+.btn{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);
+  color:var(--text);padding:6px 10px;border-radius:8px;cursor:pointer;
+  font-size:11px;letter-spacing:.4px;transition:all .15s;
+}
+.btn:hover{background:rgba(0,255,136,.1);border-color:var(--border);color:var(--accent)}
+.btn.primary{background:rgba(0,255,136,.14);border-color:var(--border);color:var(--accent)}
+.btn.danger{background:rgba(255,68,102,.14);border-color:rgba(255,68,102,.4);color:var(--danger)}
+
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid{grid-template-columns:340px 1fr}}
+
+.card{
+  background:var(--panel);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--border);
+  border-radius:14px;
+  overflow:hidden;
+}
+.card-h{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 14px;
+  background:linear-gradient(135deg,rgba(0,255,136,.08),transparent);
+  border-bottom:1px solid rgba(0,255,136,.12);
+  font-size:11px;letter-spacing:1.6px;font-weight:700;color:var(--accent);
+}
+.card-b{padding:12px 14px;max-height:360px;overflow-y:auto}
+.card-b.thin{max-height:200px}
+@media(max-width:759px){.card-b{max-height:280px}}
+
+.field{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.field:last-child{border-bottom:none}
+.field label{color:var(--text);font-size:12px}
+.field .hint{color:var(--muted);font-size:10px;margin-left:6px}
+
+.switch{position:relative;width:38px;height:20px;border-radius:10px;background:rgba(255,255,255,.12);transition:all .2s;cursor:pointer;flex-shrink:0;border:none}
+.switch .knob{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.switch.on{background:var(--accent);box-shadow:0 0 10px rgba(0,255,136,.5)}
+.switch.on .knob{left:calc(100% - 18px)}
+.switch.red.on{background:var(--danger);box-shadow:0 0 10px rgba(255,68,102,.5)}
+.switch.cyan.on{background:var(--accent2);box-shadow:0 0 10px rgba(0,229,255,.5)}
+
+.num{width:88px;background:var(--bg2);border:1px solid rgba(255,255,255,.1);color:var(--accent);padding:6px 8px;border-radius:6px;font-family:ui-monospace,monospace;font-size:12px;text-align:right}
+.num:focus{outline:none;border-color:var(--accent)}
+
+.device{padding:10px;border:1px solid rgba(255,255,255,.06);border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .15s;background:var(--bg2)}
+.device:hover{border-color:var(--border)}
+.device.active{border-color:var(--accent);background:rgba(0,255,136,.05)}
+.device-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.device-name{color:var(--accent);font-weight:600;font-size:12px}
+.device-status{font-size:10px;color:var(--muted)}
+.device-status.on{color:var(--accent)}
+.device-meta{font-size:10px;color:var(--muted);font-family:ui-monospace,monospace}
+
+.log{font-family:ui-monospace,"SF Mono",monospace;font-size:10px;line-height:1.5;color:var(--muted);padding:10px 14px;max-height:220px;overflow-y:auto;background:#06080c}
+.log-line{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.02)}
+.log-line.cmd{color:var(--accent)}
+.log-line.err{color:var(--danger)}
+.log-line.time{color:#4a5260;margin-right:6px}
+
+.console-row{display:flex;gap:6px;padding:10px 14px;border-top:1px solid rgba(255,255,255,.06);background:var(--bg2)}
+.console-row input{flex:1;background:transparent;border:1px solid rgba(255,255,255,.1);color:var(--accent);padding:8px 10px;border-radius:8px;font-family:ui-monospace,monospace;font-size:11px}
+.console-row input:focus{outline:none;border-color:var(--accent)}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:100;padding:14px}
+.modal.on{display:flex}
+.modal-box{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto}
+.modal-box h2{color:var(--accent);font-size:13px;letter-spacing:1.4px;margin-bottom:12px}
+.modal-box label{display:block;color:var(--muted);font-size:10px;margin:10px 0 4px;letter-spacing:.6px;text-transform:uppercase}
+.modal-box input,.modal-box textarea{width:100%;background:var(--bg2);border:1px solid rgba(255,255,255,.1);color:var(--text);padding:8px 10px;border-radius:8px;font-family:ui-monospace,monospace;font-size:11px}
+.modal-box textarea{min-height:120px;resize:vertical}
+.modal-actions{display:flex;gap:8px;margin-top:14px;justify-content:flex-end}
+
+.tele{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tele-item{background:var(--bg2);border:1px solid rgba(255,255,255,.06);padding:10px;border-radius:8px}
+.tele-label{color:var(--muted);font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.tele-value{color:var(--accent);font-family:ui-monospace,monospace;font-size:16px;font-weight:700;margin-top:2px}
+
+.empty{padding:24px 14px;text-align:center;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="dot off" id="connDot"></div>
+    <h1>KS NEXUS</h1>
+  </div>
+  <div class="actions">
+    <button class="btn" id="btnConfig">CONFIG</button>
+    <button class="btn" id="btnSettings">⚙</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div>
+    <div class="card">
+      <div class="card-h">
+        <span>DEVICES</span>
+        <button class="btn" id="btnRefresh" style="font-size:10px;padding:4px 8px">↻</button>
+      </div>
+      <div class="card-b" id="deviceList">
+        <div class="empty">sem backend configurado — modo local</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card-h">TELEMETRY</div>
+      <div class="card-b">
+        <div class="tele">
+          <div class="tele-item"><div class="tele-label">FPS</div><div class="tele-value" id="tFps">--</div></div>
+          <div class="tele-item"><div class="tele-label">GEL</div><div class="tele-value" id="tGel">--</div></div>
+          <div class="tele-item"><div class="tele-label">SHOTS</div><div class="tele-value" id="tShots">--</div></div>
+          <div class="tele-item"><div class="tele-label">WINS</div><div class="tele-value" id="tWins">--</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-h">
+        <span>FLAGS</span>
+        <span style="color:var(--muted);font-size:10px;letter-spacing:.6px" id="flagTarget">local</span>
+      </div>
+      <div class="card-b" id="flagList">
+        <div class="empty">carregando...</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <div class="card-h">CONSOLE</div>
+      <div class="log" id="log"><div class="log-line"><span class="time">--:--</span>painel inicializado</div></div>
+      <div class="console-row">
+        <input type="text" id="cmdInput" placeholder="JS para executar no dispositivo (ex: crF.gel=999999)">
+        <button class="btn primary" id="btnCmd">RUN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalSettings">
+  <div class="modal-box">
+    <h2>SETTINGS</h2>
+    <label>Backend URL</label>
+    <input type="text" id="inBackend" placeholder="https://seu-hub.com ou http://192.168.x.x:8090">
+    <label>API Key (opcional)</label>
+    <input type="text" id="inApiKey" placeholder="qualquer string que o backend espera">
+    <label>Device Name (para registrar)</label>
+    <input type="text" id="inDevice" placeholder="iphone-principal">
+    <div class="modal-actions">
+      <button class="btn danger" id="btnClearCfg">LIMPAR</button>
+      <button class="btn primary" id="btnSaveCfg">SALVAR</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modalConfig">
+  <div class="modal-box">
+    <h2>CONFIG JSON</h2>
+    <label>Config atual (copie para backup)</label>
+    <textarea id="cfgOut" readonly></textarea>
+    <label>Cole um config para importar</label>
+    <textarea id="cfgIn" placeholder='{"__re_autoKill":true,...}'></textarea>
+    <div class="modal-actions">
+      <button class="btn" id="btnCopyCfg">COPIAR</button>
+      <button class="btn primary" id="btnImportCfg">IMPORTAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// KS NEXUS PANEL
+// ============================================================
+const cfg = {
+  backend: localStorage.getItem('ks_backend') || '',
+  apiKey: localStorage.getItem('ks_apikey') || '',
+  deviceName: localStorage.getItem('ks_device') || 'panel-' + Math.random().toString(36).slice(2,7),
+};
+
+// Flags padrão (usado quando não há estado vindo do backend)
+const DEFAULT_FLAGS = {
+  '__re_infiniteGems': false,
+  '__re_autoKill': false,
+  '__re_antiFreeze': false,
+  '__moveSpeedMult': 1,
+  '__flyOn': false,
+  '__flyY': 0,
+  '__noclipOn': false,
+  '__botAimOn': false,
+  '__aimThroughWalls': false,
+  '__wallShotOn': false,
+};
+
+let state = {};
+let activeDevice = null;
+let devices = [];
+let logLines = [];
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const now = () => new Date().toTimeString().slice(0,8);
+
+function addLog(msg, cls='') {
+  logLines.push({ t: now(), m: msg, c: cls });
+  if (logLines.length > 200) logLines.shift();
+  renderLog();
+}
+
+function renderLog() {
+  const el = $('log');
+  el.innerHTML = logLines.map(l =>
+    `<div class="log-line ${l.c}"><span class="time">${l.t}</span>${escapeHtml(l.m)}</div>`
+  ).join('');
+  el.scrollTop = el.scrollHeight;
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+
+async function api(path, opts={}) {
+  if (!cfg.backend) return null;
+  const url = cfg.backend.replace(/\/$/,'') + path;
+  const headers = { 'Content-Type': 'application/json' };
+  if (cfg.apiKey) headers['X-API-Key'] = cfg.apiKey;
+  try {
+    const r = await fetch(url, { ...opts, headers: { ...headers, ...(opts.headers||{}) } });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } catch(e) {
+    return null;
+  }
+}
+
+// ---------- state sync ----------
+async function syncState() {
+  if (cfg.backend) {
+    const target = activeDevice || cfg.deviceName;
+    const s = await api('/api/state?device=' + encodeURIComponent(target));
+    if (s && s.state) {
+      state = s.state;
+      $('connDot').classList.remove('off');
+      $('flagTarget').textContent = target;
+      renderFlags();
+      return;
+    } else {
+      $('connDot').classList.add('off');
+    }
+  }
+  // local mode
+  const raw = localStorage.getItem('ks_state') || '{}';
+  try {
+    const parsed = JSON.parse(raw);
+    state = Object.keys(parsed).length ? parsed : { ...DEFAULT_FLAGS };
+  } catch {
+    state = { ...DEFAULT_FLAGS };
+  }
+  $('flagTarget').textContent = 'local';
+  renderFlags();
+}
+
+async function pushState(key, value) {
+  state[key] = value;
+  if (cfg.backend) {
+    const target = activeDevice || cfg.deviceName;
+    await api('/api/state', {
+      method: 'POST',
+      body: JSON.stringify({ device: target, key, value })
+    });
+  }
+  localStorage.setItem('ks_state', JSON.stringify(state));
+}
+
+// ---------- render ----------
+function renderFlags() {
+  const el = $('flagList');
+  const keys = Object.keys(state).sort();
+  if (!keys.length) {
+    el.innerHTML = '<div class="empty">sem flags</div>';
+    return;
+  }
+  el.innerHTML = keys.map(k => {
+    const v = state[k];
+    const label = k.replace(/^__/,'');
+    if (typeof v === 'boolean') {
+      return `<div class="field">
+        <label>${escapeHtml(label)}</label>
+        <button class="switch ${v?'on':''}" data-key="${escapeHtml(k)}" data-type="bool"></button>
+      </div>`;
+    }
+    if (typeof v === 'number') {
+      return `<div class="field">
+        <label>${escapeHtml(label)}</label>
+        <input class="num" type="number" data-key="${escapeHtml(k)}" data-type="num" value="${v}">
+      </div>`;
+    }
+    return `<div class="field">
+      <label>${escapeHtml(label)}</label>
+      <span style="color:var(--muted);font-family:ui-monospace,monospace;font-size:11px">${escapeHtml(String(v).slice(0,24))}</span>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('[data-type="bool"]').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.key;
+      const v = !state[k];
+      pushState(k, v);
+      renderFlags();
+      addLog(`set ${k} = ${v}`, 'cmd');
+    };
+  });
+  el.querySelectorAll('[data-type="num"]').forEach(inp => {
+    inp.onchange = () => {
+      const k = inp.dataset.key;
+      const v = parseFloat(inp.value) || 0;
+      pushState(k, v);
+      renderFlags();
+      addLog(`set ${k} = ${v}`, 'cmd');
+    };
+  });
+}
+
+function renderDevices() {
+  const el = $('deviceList');
+  if (!cfg.backend) {
+    el.innerHTML = '<div class="empty">sem backend configurado — modo local</div>';
+    return;
+  }
+  if (!devices.length) {
+    el.innerHTML = '<div class="empty">nenhum dispositivo conectado</div>';
+    return;
+  }
+  el.innerHTML = devices.map(d => `
+    <div class="device ${d.name===activeDevice?'active':''}" data-name="${escapeHtml(d.name)}">
+      <div class="device-top">
+        <span class="device-name">${escapeHtml(d.name)}</span>
+        <span class="device-status ${d.online?'on':''}">${d.online?'online':'offline'}</span>
+      </div>
+      <div class="device-meta">last seen: ${d.last_seen ? new Date(d.last_seen).toTimeString().slice(0,8) : '—'}</div>
+    </div>
+  `).join('');
+  el.querySelectorAll('.device').forEach(d => {
+    d.onclick = () => {
+      activeDevice = d.dataset.name;
+      renderDevices();
+      syncState();
+      addLog(`device selected: ${activeDevice}`, 'cmd');
+    };
+  });
+}
+
+async function loadDevices() {
+  if (!cfg.backend) { devices = []; renderDevices(); return; }
+  const r = await api('/api/devices');
+  if (r && Array.isArray(r.devices)) {
+    devices = r.devices;
+    $('connDot').classList.remove('off');
+  } else {
+    devices = [];
+    $('connDot').classList.add('off');
+  }
+  renderDevices();
+}
+
+async function loadTelemetry() {
+  if (!cfg.backend || !activeDevice) return;
+  const r = await api('/api/telemetry?device=' + encodeURIComponent(activeDevice));
+  if (r && r.telemetry) {
+    $('tFps').textContent = r.telemetry.fps || '--';
+    $('tGel').textContent = r.telemetry.gel || '--';
+    $('tShots').textContent = r.telemetry.shots || '--';
+    $('tWins').textContent = r.telemetry.wins || '--';
+  }
+}
+
+// ---------- settings ----------
+function openSettings() {
+  $('inBackend').value = cfg.backend;
+  $('inApiKey').value = cfg.apiKey;
+  $('inDevice').value = cfg.deviceName;
+  $('modalSettings').classList.add('on');
+}
+
+$('btnSettings').onclick = openSettings;
+
+$('btnSaveCfg').onclick = () => {
+  cfg.backend = $('inBackend').value.trim();
+  cfg.apiKey = $('inApiKey').value.trim();
+  cfg.deviceName = $('inDevice').value.trim() || cfg.deviceName;
+  localStorage.setItem('ks_backend', cfg.backend);
+  localStorage.setItem('ks_apikey', cfg.apiKey);
+  localStorage.setItem('ks_device', cfg.deviceName);
+  $('modalSettings').classList.remove('on');
+  addLog('config salva', 'cmd');
+  reload();
+};
+
+$('btnClearCfg').onclick = () => {
+  localStorage.removeItem('ks_backend');
+  localStorage.removeItem('ks_apikey');
+  localStorage.removeItem('ks_device');
+  localStorage.removeItem('ks_state');
+  location.reload();
+};
+
+// ---------- config export/import ----------
+$('btnConfig').onclick = () => {
+  $('cfgOut').value = JSON.stringify(state, null, 2);
+  $('modalConfig').classList.add('on');
+};
+$('btnCopyCfg').onclick = () => {
+  $('cfgOut').select();
+  document.execCommand('copy');
+  addLog('config copiada', 'cmd');
+};
+$('btnImportCfg').onclick = () => {
+  try {
+    const parsed = JSON.parse($('cfgIn').value);
+    Object.assign(state, parsed);
+    Object.keys(parsed).forEach(k => pushState(k, parsed[k]));
+    $('modalConfig').classList.remove('on');
+    renderFlags();
+    addLog(`importadas ${Object.keys(parsed).length} flags`, 'cmd');
+  } catch(e) {
+    addLog('JSON inválido: ' + e.message, 'err');
+  }
+};
+
+// ---------- console ----------
+$('btnCmd').onclick = async () => {
+  const cmd = $('cmdInput').value.trim();
+  if (!cmd) return;
+  addLog('> ' + cmd, 'cmd');
+  if (cfg.backend && activeDevice) {
+    const r = await api('/api/command', {
+      method: 'POST',
+      body: JSON.stringify({ device: activeDevice, code: cmd })
+    });
+    if (r && r.result !== undefined) addLog('← ' + JSON.stringify(r.result).slice(0,200), 'cmd');
+    else if (r && r.error) addLog('ERR: ' + r.error, 'err');
+  } else {
+    // local mode: executa no próprio navegador (útil para testar)
+    try {
+      // eslint-disable-next-line no-eval
+      const result = eval(cmd);
+      addLog('← ' + String(result).slice(0,200), 'cmd');
+    } catch(e) {
+      addLog('ERR: ' + e.message, 'err');
+    }
+  }
+  $('cmdInput').value = '';
+};
+$('cmdInput').onkeydown = e => { if (e.key === 'Enter') $('btnCmd').click(); };
+
+$('btnRefresh').onclick = () => { reload(); addLog('refresh', 'cmd'); };
+
+// ---------- polling ----------
+async function reload() {
+  await loadDevices();
+  await syncState();
+  await loadTelemetry();
+}
+
+setInterval(async () => {
+  await loadDevices();
+  if (cfg.backend) await loadTelemetry();
+}, 2000);
+
+setInterval(async () => {
+  if (cfg.backend) await syncState();
+}, 1000);
+
+// ---------- boot ----------
+reload();
+addLog('panel online', 'cmd');
+if (!cfg.backend) addLog('modo local — defina backend nas settings para multi-device', 'cmd');
+</script>
+</body>
+</html>
