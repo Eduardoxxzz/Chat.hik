@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>DUTS APK Panel</title>
+<style>
+  body { background:#0b0f18; color:#eaf3ff; font:14px -apple-system,sans-serif; margin:0; padding:20px; }
+  h1 { color:#65c8ff; font-size:18px; letter-spacing:1px; }
+  .box { background:#0a111a; border:1px solid #376487; border-radius:10px; padding:14px; margin:12px 0; }
+  button { background:#1b3045; color:#fff; border:1px solid #376487; border-radius:7px; padding:10px 14px; font-weight:bold; cursor:pointer; margin:4px 0; }
+  button:hover { background:#235477; }
+  button.danger { background:#4a1a1a; border-color:#a83232; }
+  table { width:100%; border-collapse:collapse; }
+  th,td { text-align:left; padding:6px 8px; border-bottom:1px solid #ffffff12; }
+  th { color:#65c8ff; }
+  .ok { color:#69e0a5; }
+  .err { color:#ff4466; }
+  #log { background:#000; color:#9fffc4; font:11px ui-monospace,monospace; padding:10px; border-radius:6px; max-height:260px; overflow:auto; white-space:pre-wrap; }
+</style>
+</head>
+<body>
+  <h1>DUTS APK DECOMPILER</h1>
+
+  <div class="box">
+    <div>Pasta de APKs: <code id="dir">?</code></div>
+    <button onclick="loadList()">Listar APKs</button>
+    <button onclick="decompileAll()">Descompilar TODOS</button>
+    <button class="danger" onclick="cleanOut()">Limpar saida</button>
+  </div>
+
+  <div class="box">
+    <table>
+      <thead><tr><th>APK</th><th>Tamanho</th><th>Acao</th></tr></thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+
+  <div class="box">
+    <div>Saida descompilada:</div>
+    <pre id="out">-</pre>
+  </div>
+
+  <div class="box">
+    <div>Log:</div>
+    <div id="log">-</div>
+  </div>
+
+<script>
+async function api(path, opts) {
+  const r = await fetch(path, opts);
+  const t = await r.text();
+  try { return JSON.parse(t); } catch (e) { return { raw: t }; }
+}
+function log(msg) {
+  const el = document.getElementById("log");
+  el.textContent = (msg.endsWith("\n") ? msg : msg + "\n") + el.textContent;
+}
+async function loadList() {
+  const r = await api("/api/apks");
+  if (r.error) { log("erro: " + r.error); return; }
+  document.getElementById("dir").textContent = r.dir || "?";
+  const tbody = document.getElementById("list");
+  tbody.innerHTML = "";
+  (r.apks || []).forEach(a => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${a.name}</td><td>${a.size}</td>`
+      + `<td><button onclick="decompileOne('${a.name}')">Descompilar</button></td>`;
+    tbody.appendChild(tr);
+  });
+  log("Listados " + (r.apks || []).length + " APKs em " + r.dir);
+}
+async function decompileOne(name) {
+  log("Iniciando " + name + "...");
+  const r = await api("/api/decompile", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ apk: name })
+  });
+  log(r.ok ? ("OK: " + r.out) : ("FALHOU: " + (r.error || r.raw)));
+  loadOut();
+}
+async function decompileAll() {
+  log("Descompilando TODOS...");
+  const r = await api("/api/decompile_all", { method: "POST" });
+  log(r.ok ? ("Fim: " + JSON.stringify(r.results)) : ("Erro: " + (r.error || r.raw)));
+  loadOut();
+}
+async function cleanOut() {
+  if (!confirm("Apagar toda a pasta de saida?")) return;
+  const r = await api("/api/clean", { method: "POST" });
+  log(r.ok ? "Saida limpa" : ("Erro: " + (r.error || r.raw)));
+  loadOut();
+}
+async function loadOut() {
+  const r = await api("/api/output");
+  document.getElementById("out").textContent = r.tree || "(vazio)";
+}
+loadList();
+loadOut();
+</script>
+</body>
+</html>
